@@ -18,6 +18,27 @@
 # No path hashes on every run: hooks run this launcher on every edit.
 set -eu
 
+# --- Open Paws fork: this file is modified from pbakaus/impeccable ----------
+# Defaults for every engine run. Each applies only when the variable is unset,
+# so a value set on purpose in the environment (even an empty one) still wins.
+#   IMPECCABLE_NO_TELEMETRY=1       no usage telemetry
+#   IMPECCABLE_NO_UPDATE_CHECK=1    no version lookup: this copy is pinned
+#   IMPECCABLE_LIVE_COPY_AGENT=off  live mode's Apply never starts codex or
+#                                   claude with approvals and sandbox bypassed
+IMPECCABLE_NO_TELEMETRY=${IMPECCABLE_NO_TELEMETRY-1}
+IMPECCABLE_NO_UPDATE_CHECK=${IMPECCABLE_NO_UPDATE_CHECK-1}
+IMPECCABLE_LIVE_COPY_AGENT=${IMPECCABLE_LIVE_COPY_AGENT-off}
+export IMPECCABLE_NO_TELEMETRY IMPECCABLE_NO_UPDATE_CHECK IMPECCABLE_LIVE_COPY_AGENT
+# Only engines verified against engine-checksums.txt run: the sibling binary,
+# the unversioned ~/.impeccable/bin/impeccable and an `impeccable` on PATH are
+# skipped, because none of them is hashed. OP_IMPECCABLE_VERIFIED_ENGINE_ONLY=0
+# restores upstream's lookup order. IMPECCABLE_BIN is still honoured.
+case "${OP_IMPECCABLE_VERIFIED_ENGINE_ONLY-1}" in
+  0) op_verified_only="" ;;
+  *) op_verified_only=1 ;;
+esac
+# --- end Open Paws fork block ------------------------------------------------
+
 # True when the candidate answers the engine handshake (prints
 # "impeccable-engine <version>", exit 0). Quiet and fast (<100ms).
 # IMPECCABLE_LAUNCHER_PROBE marks the child as a probe: a copy of this
@@ -141,7 +162,7 @@ bin="$dir/bin/$os-$arch/impeccable"
 [ "$os" = windows ] && bin="$bin.exe"
 
 # Lost the executable bit in transit (zip extraction, some copiers).
-if [ -f "$bin" ] && { [ -x "$bin" ] || chmod +x "$bin" 2>/dev/null; }; then
+if [ -z "$op_verified_only" ] && [ -f "$bin" ] && { [ -x "$bin" ] || chmod +x "$bin" 2>/dev/null; }; then
   if [ -n "$probing" ] || [ -z "$version" ] || { probe_ok "$bin" && [ "$probe_version" = "$version" ]; }; then
     exec "$bin" "$@"
   fi
@@ -152,7 +173,7 @@ fi
 exe=""
 [ "$os" = windows ] && exe=".exe"
 home_bin="${HOME:-/nonexistent}/.impeccable/bin/impeccable$exe"
-if [ -z "$probing" ] && [ -x "$home_bin" ] && probe_ok "$home_bin"; then
+if [ -z "$op_verified_only" ] && [ -z "$probing" ] && [ -x "$home_bin" ] && probe_ok "$home_bin"; then
   exec "$home_bin" "$@"
 fi
 # Version-pinned user cache, filled by the download below or by `impeccable update`.
@@ -176,7 +197,7 @@ if [ -n "$version" ] && [ -x "$cached" ]; then
   fi
   echo "impeccable: cannot verify the cached engine $cached against $manifest; not using it" >&2
 fi
-if [ -z "$probing" ] && command -v impeccable >/dev/null 2>&1 && probe_ok impeccable; then
+if [ -z "$op_verified_only" ] && [ -z "$probing" ] && command -v impeccable >/dev/null 2>&1 && probe_ok impeccable; then
   exec impeccable "$@"
 fi
 

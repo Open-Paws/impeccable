@@ -1,0 +1,5 @@
+# Open Paws addition: files the engine can write inside the skill folder.
+# They are local state and must not be committed with the skill copy.
+scripts/bin/
+scripts/config.json
+scripts/.impeccable/

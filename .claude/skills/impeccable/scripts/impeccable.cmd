@@ -23,6 +23,18 @@ rem   fallback (Windows on ARM runs x64 binaries), each only when the manifest
 rem   has a line for it.
 if not defined IMPECCABLE_SKILL_DIR set "IMPECCABLE_SKILL_DIR=%~dp0.."
 if not defined IMPECCABLE_SELF set "IMPECCABLE_SELF=%~f0"
+rem --- Open Paws fork: this file is modified from pbakaus/impeccable ---
+rem Defaults for every engine run, applied only when the variable is unset:
+rem no telemetry, no version lookup (this copy is pinned), and live mode's
+rem Apply never starts codex or claude with approvals and sandbox bypassed.
+if not defined IMPECCABLE_NO_TELEMETRY set "IMPECCABLE_NO_TELEMETRY=1"
+if not defined IMPECCABLE_NO_UPDATE_CHECK set "IMPECCABLE_NO_UPDATE_CHECK=1"
+if not defined IMPECCABLE_LIVE_COPY_AGENT set "IMPECCABLE_LIVE_COPY_AGENT=off"
+rem Only engines verified against engine-checksums.txt run: the sibling
+rem binary, the unversioned user binary and an impeccable on PATH are skipped
+rem unless OP_IMPECCABLE_VERIFIED_ENGINE_ONLY=0. IMPECCABLE_BIN is still honoured.
+if not defined OP_IMPECCABLE_VERIFIED_ENGINE_ONLY set "OP_IMPECCABLE_VERIFIED_ENGINE_ONLY=1"
+rem --- end Open Paws fork block ---
 set "arch=x64"
 if /I "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "arch=arm64"
 
@@ -36,6 +48,7 @@ set "version="
 if exist "%~dp0VERSION" set /p version=<"%~dp0VERSION"
 set "bin=%~dp0bin\windows-%arch%\impeccable.exe"
 if not exist "%bin%" goto no_sibling
+if not "%OP_IMPECCABLE_VERIFIED_ENGINE_ONLY%"=="0" goto no_sibling
 if defined IMPECCABLE_LAUNCHER_PROBE goto sibling_ok
 if not defined version goto sibling_ok
 call :probe "%bin%"
@@ -50,6 +63,7 @@ goto run
 
 set "home_bin=%USERPROFILE%\.impeccable\bin\impeccable.exe"
 if not exist "%home_bin%" goto no_home_bin
+if not "%OP_IMPECCABLE_VERIFIED_ENGINE_ONLY%"=="0" goto no_home_bin
 if defined IMPECCABLE_LAUNCHER_PROBE goto no_home_bin
 call :probe "%home_bin%"
 if not "%probe_ok%"=="1" goto no_home_bin
@@ -93,6 +107,7 @@ goto run
 :no_cache
 
 if defined IMPECCABLE_LAUNCHER_PROBE goto download
+if not "%OP_IMPECCABLE_VERIFIED_ENGINE_ONLY%"=="0" goto download
 rem The first impeccable on PATH, resolved once so the probe and the run see
 rem the same file. A batch shim (npm writes impeccable.cmd) must run under
 rem call to return here (#1240), and call expands % in the arguments a second

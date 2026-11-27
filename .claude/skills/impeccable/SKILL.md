@@ -27,6 +27,7 @@ Core principles:
 - **The brief wins.** Honor pinned aesthetics, eras, materials, fonts, and palettes even when they conflict with a saturated-pattern warning. Redirecting a clear brief toward your taste is failure.
 - **Refinement preserves; redesign replaces.** Refinement keeps the incumbent identity, behavior, copy, and everything outside scope. Ask before replacing factual copy or adding claims. Redesign keeps product truth, content, function, native affordances, and constraints, but treats the old look as evidence and anti-reference; choose a replacement world in new-work and replace DESIGN.md. Never split the difference into polish on the discarded look.
 - **Loaded symbols stay out of the decoration.** A subject's world does not license emblems tied to militarism, supremacy, or hate movements as motifs, badges, or ornament, such as the Rising Sun flag's rays, the Confederate battle flag, or Nazi-era insignia and their stylised variants; reach for that world's neutral forms instead. Content that documents such a symbol as fact stays as it is.
+- **Open Paws house rules hold in every project.** This copy of the skill is maintained by Open Paws for animal advocacy work. Animals are individuals: never frame them as products, food, materials or entertainment in imagery, copy, icons or placeholder content. Read [reference/open-paws.md](reference/open-paws.md) before choosing imagery or writing copy. PRODUCT.md can add to these rules but not relax them; when a brief conflicts with them, say so and ask before building.
 - **Visual authority is evidence, not a filename.** Missing DESIGN.md alone does not make a project greenfield; new-work decides whether to preserve, expand, or replace the incumbent world.
 
 ## Modes
@@ -88,3 +89,5 @@ After init writes PRODUCT.md, resume without rerunning `impeccable context`; ini
 **Foundations:** `/impeccable foundations` runs `.claude/skills/impeccable/scripts/impeccable foundations` and walks the user through the product-foundations roadmap (secrets, 404 page, icons, CI and more); `/impeccable foundations <id>` fixes that one item. Load [reference/foundations.md](reference/foundations.md) when the user invokes it.
 
 **Never repair drift as a side effect of a design task.** A `CONTEXT_STALE` finding is reported, not acted on, unless the user asks. The one exception is a finding marked `auto`, which the next write to that file performs anyway.
+
+<!-- Modified by Open Paws from pbakaus/impeccable (Apache-2.0): the Open Paws house rules bullet above and reference/open-paws.md are additions. See OPEN-PAWS.md in the Open Paws fork. -->
