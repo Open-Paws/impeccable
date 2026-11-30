@@ -19,6 +19,7 @@ Everything is confined to `.claude/skills/impeccable/` (the folder projects copy
 | Telemetry off by default | both launchers set `IMPECCABLE_NO_TELEMETRY=1` | No usage data leaves the machine. |
 | Update check off by default | both launchers set `IMPECCABLE_NO_UPDATE_CHECK=1` | The copy is pinned on purpose; one fewer network call. |
 | Live mode's Apply cannot start an agent | both launchers set `IMPECCABLE_LIVE_COPY_AGENT=off` | Upstream's default starts `codex` or `claude` with approvals and sandboxing bypassed, with page content in the prompt. That is a prompt-injection path to credentials. |
+| Engine downloaded from this fork | both launchers default `IMPECCABLE_DOWNLOAD_BASE` to this repository's releases | The binaries are copied here once and pinned by checksum, so a download does not depend on upstream's release staying available or unchanged. |
 | Only checksum-verified engines run | both launchers skip the sibling binary, `~/.impeccable/bin/impeccable` and `impeccable` on PATH | Upstream runs those after a version handshake only. Here the engine is always the release whose SHA-256 is in `scripts/engine-checksums.txt` at the tag. |
 | Open Paws house rules | a bullet in `SKILL.md`, and `reference/open-paws.md` | Animals are never framed as products or food; evidence of suffering is never decoration; content stays accessible to advocates. |
 | Local engine state ignored | `.claude/skills/impeccable/.gitignore` | Keeps files the engine writes out of project commits. |
@@ -29,7 +30,7 @@ The edits are made to the generated copy in `.claude/skills/impeccable/`, not to
 
 ## What is not changed, and still worth knowing
 
-- **The engine is a downloaded binary.** On first use the launcher fetches `impeccable-<os>-<arch>` for the pinned engine version from upstream's GitHub releases into `~/.impeccable/bin/<version>/`, and refuses it unless its SHA-256 matches `scripts/engine-checksums.txt`. The checksum proves it is the release upstream published. It does not prove the binary was built from the source in this repository.
+- **The engine is a downloaded binary, built by upstream.** On first use the launcher fetches `impeccable-<os>-<arch>` for the pinned engine version from this repository's `engine-v<version>` release into `~/.impeccable/bin/<version>/`, and refuses it unless its SHA-256 matches `scripts/engine-checksums.txt`. The binaries in that release are unchanged copies of upstream's, put there by `op/mirror-engine-release.sh`. The checksum proves a binary is the one upstream published. It does not prove it was built from the source in this repository.
 - **Design directions still come from impeccable.style.** New-surface work asks `api.impeccable.style` for a "roll" of visual directions, and the response enters the agent's context. With telemetry off the request still happens, marked so the server records nothing. To block it, set `IMPECCABLE_API_URL=http://127.0.0.1:9/api` in the project's environment; the skill then falls back to a reduced local seed.
 - **No hook and no subagents are installed.** The sync script copies the skill only. `/impeccable hooks on` would add a hook that runs on every edit; leave it off unless the team decides otherwise.
 - **`IMPECCABLE_BIN` is honoured.** Whoever controls a developer's environment can point the launcher at any binary. That is upstream behaviour and is kept for offline setups.
@@ -79,14 +80,20 @@ When writing a project's `PRODUCT.md` during `/impeccable init`, add any project
 
    The script fails loudly when upstream moved a line it anchors on. Read the new code and update the anchor.
 
-4. Tag and push:
+4. If `scripts/VERSION` changed, copy the new engine binaries into a release on this fork. The script checks each one against `engine-checksums.txt` first:
+
+   ```bash
+   op/mirror-engine-release.sh
+   ```
+
+5. Tag and push:
 
    ```bash
    git tag -s op-v2 -m "impeccable skill <version>, reviewed <date>"
    git push origin op upstream op-v2
    ```
 
-5. Roll it out project by project with the sync script, one pull request each.
+6. Roll it out project by project with the sync script, one pull request each.
 
 ## Licence
 

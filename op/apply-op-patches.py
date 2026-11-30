@@ -38,6 +38,17 @@ def crlf(block):
     return block.replace("\n", "\r\n")
 
 
+UPSTREAM_RELEASES = "github.com/pbakaus/impeccable/releases"
+FORK_RELEASES = "github.com/Open-Paws/impeccable/releases"
+
+
+def use_fork_releases(text, label):
+    """Point the download default and the manual-download hint at the fork."""
+    if text.count(UPSTREAM_RELEASES) != 2:
+        sys.exit(f"{label}: expected 2 upstream release URLs, found {text.count(UPSTREAM_RELEASES)}")
+    return text.replace(UPSTREAM_RELEASES, FORK_RELEASES)
+
+
 def patch_sh(sh):
     block = """set -eu
 
@@ -51,7 +62,10 @@ def patch_sh(sh):
 IMPECCABLE_NO_TELEMETRY=${IMPECCABLE_NO_TELEMETRY-1}
 IMPECCABLE_NO_UPDATE_CHECK=${IMPECCABLE_NO_UPDATE_CHECK-1}
 IMPECCABLE_LIVE_COPY_AGENT=${IMPECCABLE_LIVE_COPY_AGENT-off}
-export IMPECCABLE_NO_TELEMETRY IMPECCABLE_NO_UPDATE_CHECK IMPECCABLE_LIVE_COPY_AGENT
+# The engine is fetched from Open Paws' own release of the same binaries that
+# engine-checksums.txt pins, so a download never depends on upstream's release.
+IMPECCABLE_DOWNLOAD_BASE=${IMPECCABLE_DOWNLOAD_BASE:-https://github.com/Open-Paws/impeccable/releases/download}
+export IMPECCABLE_NO_TELEMETRY IMPECCABLE_NO_UPDATE_CHECK IMPECCABLE_LIVE_COPY_AGENT IMPECCABLE_DOWNLOAD_BASE
 # Only engines verified against engine-checksums.txt run: the sibling binary,
 # the unversioned ~/.impeccable/bin/impeccable and an `impeccable` on PATH are
 # skipped, because none of them is hashed. OP_IMPECCABLE_VERIFIED_ENGINE_ONLY=0
@@ -69,7 +83,7 @@ esac
         ("sh: path", 'if [ -z "$probing" ] && command -v impeccable >/dev/null 2>&1 && probe_ok impeccable; then\n'),
     ]:
         sh = replace_once(sh, anchor, 'if [ -z "$op_verified_only" ] && ' + anchor[len("if "):], label)
-    return sh
+    return use_fork_releases(sh, "sh")
 
 
 def patch_cmd(cmd):
@@ -83,6 +97,9 @@ rem Apply never starts codex or claude with approvals and sandbox bypassed.
 if not defined IMPECCABLE_NO_TELEMETRY set "IMPECCABLE_NO_TELEMETRY=1"
 if not defined IMPECCABLE_NO_UPDATE_CHECK set "IMPECCABLE_NO_UPDATE_CHECK=1"
 if not defined IMPECCABLE_LIVE_COPY_AGENT set "IMPECCABLE_LIVE_COPY_AGENT=off"
+rem The engine is fetched from Open Paws' own release of the same binaries
+rem that engine-checksums.txt pins, never from upstream's release.
+if not defined IMPECCABLE_DOWNLOAD_BASE set "IMPECCABLE_DOWNLOAD_BASE=https://github.com/Open-Paws/impeccable/releases/download"
 rem Only engines verified against engine-checksums.txt run: the sibling
 rem binary, the unversioned user binary and an impeccable on PATH are skipped
 rem unless OP_IMPECCABLE_VERIFIED_ENGINE_ONLY=0. IMPECCABLE_BIN is still honoured.
@@ -97,6 +114,7 @@ rem --- end Open Paws fork block ---
         ("cmd: path", ':no_cache\n\nif defined IMPECCABLE_LAUNCHER_PROBE goto download\n', "download"),
     ]:
         cmd = replace_once(cmd, crlf(anchor), crlf(anchor + guard.format(label=target)), label)
+    cmd = use_fork_releases(cmd, "cmd")
     if cmd.count("\n") != cmd.count("\r\n"):
         sys.exit("cmd: a bare LF slipped in")
     return cmd

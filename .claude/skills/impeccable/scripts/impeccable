@@ -28,7 +28,10 @@ set -eu
 IMPECCABLE_NO_TELEMETRY=${IMPECCABLE_NO_TELEMETRY-1}
 IMPECCABLE_NO_UPDATE_CHECK=${IMPECCABLE_NO_UPDATE_CHECK-1}
 IMPECCABLE_LIVE_COPY_AGENT=${IMPECCABLE_LIVE_COPY_AGENT-off}
-export IMPECCABLE_NO_TELEMETRY IMPECCABLE_NO_UPDATE_CHECK IMPECCABLE_LIVE_COPY_AGENT
+# The engine is fetched from Open Paws' own release of the same binaries that
+# engine-checksums.txt pins, so a download never depends on upstream's release.
+IMPECCABLE_DOWNLOAD_BASE=${IMPECCABLE_DOWNLOAD_BASE:-https://github.com/Open-Paws/impeccable/releases/download}
+export IMPECCABLE_NO_TELEMETRY IMPECCABLE_NO_UPDATE_CHECK IMPECCABLE_LIVE_COPY_AGENT IMPECCABLE_DOWNLOAD_BASE
 # Only engines verified against engine-checksums.txt run: the sibling binary,
 # the unversioned ~/.impeccable/bin/impeccable and an `impeccable` on PATH are
 # skipped, because none of them is hashed. OP_IMPECCABLE_VERIFIED_ENGINE_ONLY=0
@@ -271,7 +274,7 @@ if [ -n "$probing" ]; then
   exit 127
 fi
 if [ -n "$version" ] && [ "$os" != unknown ] && [ "$arch" != unknown ]; then
-  base="${IMPECCABLE_DOWNLOAD_BASE:-https://github.com/pbakaus/impeccable/releases/download}"
+  base="${IMPECCABLE_DOWNLOAD_BASE:-https://github.com/Open-Paws/impeccable/releases/download}"
   url="$base/engine-v$version/$asset"
   read_expected
   # Fail closed before any network traffic or cache write.
@@ -359,5 +362,5 @@ if [ -n "$version" ] && [ "$os" != unknown ] && [ "$arch" != unknown ]; then
 fi
 
 echo "impeccable: no engine binary for $os-$arch found (looked in $bin, $cached, PATH)." >&2
-echo "Download impeccable-$os-$arch from https://github.com/pbakaus/impeccable/releases (tag engine-v$version) into $cache_root/bin/$version/impeccable$exe (then chmod +x), or set IMPECCABLE_BIN to a preinstalled engine binary. Docs: https://impeccable.style" >&2
+echo "Download impeccable-$os-$arch from https://github.com/Open-Paws/impeccable/releases (tag engine-v$version) into $cache_root/bin/$version/impeccable$exe (then chmod +x), or set IMPECCABLE_BIN to a preinstalled engine binary. Docs: https://impeccable.style" >&2
 exit 127

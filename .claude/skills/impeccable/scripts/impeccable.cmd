@@ -30,6 +30,9 @@ rem Apply never starts codex or claude with approvals and sandbox bypassed.
 if not defined IMPECCABLE_NO_TELEMETRY set "IMPECCABLE_NO_TELEMETRY=1"
 if not defined IMPECCABLE_NO_UPDATE_CHECK set "IMPECCABLE_NO_UPDATE_CHECK=1"
 if not defined IMPECCABLE_LIVE_COPY_AGENT set "IMPECCABLE_LIVE_COPY_AGENT=off"
+rem The engine is fetched from Open Paws' own release of the same binaries
+rem that engine-checksums.txt pins, never from upstream's release.
+if not defined IMPECCABLE_DOWNLOAD_BASE set "IMPECCABLE_DOWNLOAD_BASE=https://github.com/Open-Paws/impeccable/releases/download"
 rem Only engines verified against engine-checksums.txt run: the sibling
 rem binary, the unversioned user binary and an impeccable on PATH are skipped
 rem unless OP_IMPECCABLE_VERIFIED_ENGINE_ONLY=0. IMPECCABLE_BIN is still honoured.
@@ -140,7 +143,7 @@ call :read_expected
 if not defined expected if not defined expected_x64 goto no_checksum
 where curl.exe >nul 2>nul
 if errorlevel 1 goto curl_missing
-if not defined IMPECCABLE_DOWNLOAD_BASE set "IMPECCABLE_DOWNLOAD_BASE=https://github.com/pbakaus/impeccable/releases/download"
+if not defined IMPECCABLE_DOWNLOAD_BASE set "IMPECCABLE_DOWNLOAD_BASE=https://github.com/Open-Paws/impeccable/releases/download"
 if exist "%IMPECCABLE_HOME%\bin\%version%\" goto cache_ready
 mkdir "%IMPECCABLE_HOME%\bin\%version%" >nul 2>nul
 if errorlevel 1 goto cache_directory_failed
@@ -374,5 +377,5 @@ exit /b 127
 
 :fail
 echo impeccable: no engine binary found (looked in %bin%, %cached%, PATH). 1>&2
-echo Download impeccable-windows-%arch%.exe from https://github.com/pbakaus/impeccable/releases (tag engine-v%version%) and save it as %cached%, or set IMPECCABLE_BIN to a preinstalled engine binary. Docs: https://impeccable.style 1>&2
+echo Download impeccable-windows-%arch%.exe from https://github.com/Open-Paws/impeccable/releases (tag engine-v%version%) and save it as %cached%, or set IMPECCABLE_BIN to a preinstalled engine binary. Docs: https://impeccable.style 1>&2
 exit /b 127
