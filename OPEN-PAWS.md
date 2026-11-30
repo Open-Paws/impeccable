@@ -37,11 +37,15 @@ The edits are made to the generated copy in `.claude/skills/impeccable/`, not to
 
 ## Installing into a project
 
+The easiest way is the `install-impeccable` skill in `op/skills/`. Copy that folder into `~/.claude/skills/` once, restart Claude Code, and then ask Claude to "install impeccable in this project" (or type `/install-impeccable`). It picks the newest release, runs the script below and reports what changed.
+
+The script can also be run directly:
+
 ```bash
-op/sync-impeccable.sh op-v1 /path/to/project
+op/skills/install-impeccable/scripts/sync-impeccable.sh latest /path/to/project
 ```
 
-The script clones only the skill folder at that tag, verifies the tag's signature, replaces the project's `.claude/skills/impeccable`, and writes `.op-version` with the tag and commit. Review the diff and commit it in the project, then restart Claude Code and run `/impeccable init`.
+Pass a tag such as `op-v1` in place of `latest` to install a specific release. The script clones only the skill folder at that tag, verifies the tag's signature, replaces the project's `.claude/skills/impeccable`, and writes `.op-version` with the tag and commit. Review the diff and commit it in the project, then restart Claude Code and run `/impeccable init`.
 
 It stops if the tag is not signed by a key the machine trusts (`--allow-unsigned` to install anyway) or if the project's copy has uncommitted changes (`--force` to replace it).
 
